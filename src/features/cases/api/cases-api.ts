@@ -1,26 +1,15 @@
-import { apiRequest } from '@/lib/api-client'
-import type { CaseInput, CaseItem } from '../types/case'
+import { env } from '@/config/env'
+import * as httpApi from './cases-http-api'
+import * as localApi from './cases-local-api'
 
-// このファイルは「APIとの通信」だけを担当する。
-// サーバー側は server/（Express + Postgres）。エンドポイントを替えても
-// 呼び出し側（use-cases.ts のフック）は無変更で済む。
+// データ層の入口。環境変数 VITE_DATA_MODE で実装を切り替える。
+// - http ： server/ の API サーバー経由（通常の開発・本番構成）
+// - local： ブラウザ内蔵 Postgres（GitHub Pages など静的ホスティング用）
+// 呼び出し側（use-cases.ts）はどちらの実装でも無変更。
+const impl = env.dataMode === 'local' ? localApi : httpApi
 
-export function fetchCases(): Promise<CaseItem[]> {
-  return apiRequest<CaseItem[]>('/cases')
-}
-
-export function fetchCase(id: string): Promise<CaseItem> {
-  return apiRequest<CaseItem>(`/cases/${id}`)
-}
-
-export function createCase(input: CaseInput): Promise<CaseItem> {
-  return apiRequest<CaseItem>('/cases', { method: 'POST', body: JSON.stringify(input) })
-}
-
-export function updateCase(id: string, input: CaseInput): Promise<CaseItem> {
-  return apiRequest<CaseItem>(`/cases/${id}`, { method: 'PUT', body: JSON.stringify(input) })
-}
-
-export async function deleteCase(id: string): Promise<void> {
-  await apiRequest<void>(`/cases/${id}`, { method: 'DELETE' })
-}
+export const fetchCases = impl.fetchCases
+export const fetchCase = impl.fetchCase
+export const createCase = impl.createCase
+export const updateCase = impl.updateCase
+export const deleteCase = impl.deleteCase

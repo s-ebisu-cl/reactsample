@@ -26,6 +26,18 @@ Node プロセスの中で実物の PostgreSQL（WASM 版）を起動する **PG
 - 本物の PostgreSQL に替える場合は、`server/db.ts` の接続層を `pg`（node-postgres）の
   Pool に差し替えるだけで、SQL はほぼそのまま使えます
 
+### データの持ち方は2モード（環境変数 `VITE_DATA_MODE` で切替）
+
+- `http`（既定）：上記の通り、API サーバー（Express + Postgres）経由
+- `local`：**ブラウザ内蔵の Postgres**（PGlite をブラウザで実行）。SQL と seed はサーバー版と同一。
+  GitHub Pages のような静的ホスティングではサーバーが置けないため、このモードでビルドすると
+  Pages でも Postgres のあるアプリとして動作する。データはブラウザごとに独立し、開くたびに seed から作り直す
+
+```bash
+# GitHub Pages 用ビルドの例
+VITE_DATA_MODE=local npx vite build --base=/reactsample/
+```
+
 ## 画面
 
 - ダッシュボード（件数・金額・ステータス別集計、最近の案件）

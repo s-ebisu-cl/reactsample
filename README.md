@@ -5,7 +5,7 @@
 
 ## 動かし方
 
-前提: Node.js 20 以上
+前提: Node.js 24 以上（LTS）
 
 ```bash
 npm install

@@ -12,7 +12,19 @@ npm install
 npm run dev
 ```
 
+これで API サーバー（http://localhost:3001）と画面（http://localhost:5173）が同時に起動します。
 ブラウザで http://localhost:5173 を開いてください。
+個別に起動する場合は `npm run dev:server` / `npm run dev:client` です。
+
+## データについて
+
+データは **Postgres** で持ちます。別途 DB サーバーを用意しなくて済むよう、
+Node プロセスの中で実物の PostgreSQL（WASM 版）を起動する **PGlite** を使っています（`server/db.ts`）。
+
+- 起動時に毎回、テーブルを作り直して seed データ（案件8件・取引先3社）を投入します。
+  つまり **再起動するとデータは初期状態に戻ります**
+- 本物の PostgreSQL に替える場合は、`server/db.ts` の接続層を `pg`（node-postgres）の
+  Pool に差し替えるだけで、SQL はほぼそのまま使えます
 
 ## 画面
 
@@ -20,11 +32,14 @@ npm run dev
 - 案件一覧（キーワード検索・ステータス絞り込み）、詳細、登録、編集、削除
 - 取引先一覧
 
-データはサンプル用のインメモリデータ（`src/lib/mock-db.ts`）で、再読み込みすると初期状態に戻ります。
+データは API サーバー（`server/`、Express + Postgres）から取得します（下記「データについて」）。
 
 ## フォルダ構成（bulletproof-react 型）
 
 ```
+server/           # API サーバー（フロントとは独立した関心事として分離）
+├── index.ts      # Express のエンドポイント（/api/cases, /api/clients）
+└── db.ts         # Postgres（PGlite）の初期化と seed 投入
 src/
 ├── app/          # アプリの組み立て層
 │   ├── provider.tsx   # QueryClient / テーマ等の Provider 合成
@@ -43,7 +58,7 @@ src/
 │   ├── clients/  # 取引先
 │   └── dashboard/ # ダッシュボード用部品
 ├── hooks/        # 共有フックの置き場
-├── lib/          # ライブラリの初期化（query-client）とモックDB
+├── lib/          # ライブラリの初期化（query-client）と API 呼び出しの共通処理
 ├── stores/       # アプリ全体のUI状態（Zustand：サイドバー開閉）
 ├── types/        # 共有の型の置き場
 └── utils/        # 共有ユーティリティ（金額・日付の整形）
@@ -72,6 +87,6 @@ src/
 
 ## 実案件への差し替えポイント
 
-- `src/features/*/api/*-api.ts` の中身を実際の HTTP 呼び出し（fetch / axios）に置き換える
-- 認証が必要なら `app/provider.tsx` に認証 Provider を追加し、`app/router.tsx` で保護ルートを分ける
+- 本物の PostgreSQL を使う場合は `server/db.ts` の接続層を `pg` の Pool に差し替える（環境変数 `DATABASE_URL` で接続先を渡す形が定石）。seed の投入方式も「起動時に毎回」からマイグレーション＋初回のみ投入に替える
+- 認証が必要なら `app/provider.tsx` に認証 Provider を追加し、`app/router.tsx` で保護ルートを分ける。API 側にも認証ミドルウェアを足す
 - 境界ルールを機械的に守るなら ESLint の import 制限や dependency-cruiser を追加する

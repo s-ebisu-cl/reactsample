@@ -9,4 +9,10 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    // 開発時：フロント(5173) → API サーバー(3001) へプロキシし、CORS を回避する
+    proxy: {
+      '/api': 'http://localhost:3001',
+    },
+  },
 })

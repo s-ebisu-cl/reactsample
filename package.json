@@ -1,1 +1,41 @@
-{"dependencies":{"@emotion/react":"^11.14.0","@emotion/styled":"^11.14.0","@hookform/resolvers":"^3.9.1","@mui/icons-material":"^6.4.0","@mui/material":"^6.4.0","@tanstack/react-query":"^5.64.0","react":"^19.0.0","react-dom":"^19.0.0","react-hook-form":"^7.54.0","react-router-dom":"^7.1.0","zod":"^3.23.8","zustand":"^5.0.0"},"devDependencies":{"@types/node":"^26.6.11","@types/react":"^19.0.0","@types/react-dom":"^19.0.0","@vitejs/plugin-react":"^4.3.4","typescript":"^5.6.3","vite":"^6.0.0"},"name":"react-standard-sample","private":true,"scripts":{"build":"tsc --noEmit && vite build","dev":"vite","preview":"vite preview"},"type":"module","version":"0.1.0"}
+{
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@hookform/resolvers": "^3.9.1",
+    "@mui/icons-material": "^6.4.0",
+    "@mui/material": "^6.4.0",
+    "@tanstack/react-query": "^5.64.0",
+    "express": "^5.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.54.0",
+    "react-router-dom": "^7.1.0",
+    "zod": "^3.23.8",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^10.0.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0"
+  },
+  "name": "react-standard-sample",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n server,client \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "vite",
+    "dev:server": "tsx watch server/index.ts",
+    "server": "tsx server/index.ts",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

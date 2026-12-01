@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Box, Button, MenuItem, Stack, TextField } from '@mui/material'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
+import { useBlocker } from 'react-router-dom'
 import { CASE_PRIORITIES, CASE_STATUSES, type CaseItem } from '../types/case'
 import { caseFormSchema, type CaseFormValues } from '../types/case-schema'
 
@@ -17,7 +19,8 @@ export function CaseForm({ initial, submitting, onSubmit, onCancel }: Props) {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    reset,
+    formState: { errors, isDirty },
   } = useForm<CaseFormValues>({
     resolver: zodResolver(caseFormSchema),
     defaultValues: {
@@ -32,8 +35,42 @@ export function CaseForm({ initial, submitting, onSubmit, onCancel }: Props) {
     },
   })
 
+  // --- dirty（未保存の変更）がある間は、離脱を止める ---
+  // 1) ブラウザの戻るボタン・画面内リンク：React Router の useBlocker で遷移を保留し、確認する
+  const blocker = useBlocker(isDirty)
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      if (window.confirm('入力内容が保存されていません。このページを離れますか？')) {
+        blocker.proceed()
+      } else {
+        blocker.reset()
+      }
+    }
+  }, [blocker])
+
+  // 2) タブを閉じる・再読み込み：beforeunload でブラウザ標準の警告を出す
+  useEffect(() => {
+    if (!isDirty) return
+    const handler = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [isDirty])
+
+  // 送信が通ったら、送信値を新しい初期値として dirty を落とす。
+  // これにより保存成功後の画面遷移が blocker に止められない。
+  const handleValidSubmit = (values: CaseFormValues) => {
+    reset(values)
+    onSubmit(values)
+  }
+
+  const handleCancel = () => {
+    if (!isDirty || window.confirm('入力内容が破棄されます。よろしいですか？')) {
+      onCancel()
+    }
+  }
+
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+    <Box component="form" onSubmit={handleSubmit(handleValidSubmit)} noValidate>
       <Stack spacing={3} sx={{ maxWidth: 640 }}>
         <TextField
           label="件名"
@@ -93,7 +130,7 @@ export function CaseForm({ initial, submitting, onSubmit, onCancel }: Props) {
           <Button type="submit" variant="contained" disabled={submitting}>
             {initial ? '更新する' : '登録する'}
           </Button>
-          <Button onClick={onCancel}>キャンセル</Button>
+          <Button onClick={handleCancel}>キャンセル</Button>
         </Stack>
       </Stack>
     </Box>

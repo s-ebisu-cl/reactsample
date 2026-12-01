@@ -3,8 +3,13 @@
 大規模な業務アプリを想定した、React の標準的な構成のサンプルです。
 フォルダ構成とライブラリ選定は [bulletproof-react](https://github.com/alan2207/bulletproof-react) の考え方に沿っています。
 
-## 動かし方
+## ドキュメント
 
+- [CRUDの流れ（画面 → DB）](docs/01-crud-flow.md)
+- [バリデーション](docs/02-validation.md)
+- [dirty（未保存の変更）と離脱時の処理](docs/03-dirty-handling.md)
+
+## 動かし方
 前提: Node.js 24 以上（LTS）
 
 ```bash
